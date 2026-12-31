@@ -279,7 +279,7 @@ The development process helped improve my understanding of React components, API
 
 **Developed as part of:** Frigga Cloud Labs Assignment
 
-**GitHub Repository:** [Add your public GitHub repository link here]
+**GitHub Repository:** [https://github.com/hithalokesh123-cpu/stockroom-inventory-management]
 
 ---
 
