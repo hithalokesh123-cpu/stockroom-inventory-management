@@ -19,3 +19,25 @@ export const Product = model('Product', new Schema({
 export const Movement = model('Movement', new Schema({
   product: ref('Product'), productName: String, change: Number, user: String,
 }, { timestamps: true }));
+
+export const Sale = model('Sale', new Schema({
+  product: { ...ref('Product'), required: true },
+  productName: { type: String, required: true },
+  sku: { type: String, required: true },
+  user: { type: String, required: true },
+  idempotencyKey: { type: String, required: true, maxlength: 128 },
+  quantity: { type: Number, required: true, min: 1, validate: Number.isInteger },
+  unitPrice: { type: Number, required: true, min: 0 },
+  totalAmount: { type: Number, required: true, min: 0 },
+}, { timestamps: true })
+  .index({ createdAt: -1 })
+  .index(
+    { user: 1, idempotencyKey: 1 },
+    {
+      unique: true,
+      partialFilterExpression: {
+        user: { $type: 'string' },
+        idempotencyKey: { $type: 'string' },
+      },
+    },
+  ));

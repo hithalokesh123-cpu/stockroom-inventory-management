@@ -1,3 +1,27 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Environment variables
 .env
-dist
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
+
+# Python environment
+myenv/
+venv/
+__pycache__/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local project archive
+inventory.zip

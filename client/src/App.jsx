@@ -1,69 +1,90 @@
 import { useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import { api } from './api.js';
 import Auth from './components/Auth.jsx';
-import ProductForm from './components/ProductForm.jsx';
-import ProductTable from './components/ProductTable.jsx';
+import Layout from './components/Layout.jsx';
+import ActivityPage from './pages/ActivityPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
+import ProductsPage from './pages/ProductsPage.jsx';
+import SalesPage from './pages/SalesPage.jsx';
+
+function readSession() {
+  try { return JSON.parse(localStorage.getItem('session')); }
+  catch { return null; }
+}
 
 export default function App() {
-  const [session, setSession] = useState(() => JSON.parse(localStorage.getItem('session')));
+  const [session, setSession] = useState(readSession);
+  const [dashboard, setDashboard] = useState(null);
   const [products, setProducts] = useState(null);
-  const [movements, setMovements] = useState([]);
-  const [search, setSearch] = useState('');
+  const [sales, setSales] = useState(null);
+  const [activity, setActivity] = useState(null);
   const [error, setError] = useState('');
 
-  const signIn = (next) => { localStorage.setItem('session', JSON.stringify(next)); setSession(next); };
-  const signOut = () => { localStorage.removeItem('session'); setSession(null); setProducts(null); };
+  const signIn = (next) => {
+    localStorage.setItem('session', JSON.stringify(next));
+    setSession(next);
+  };
+  const signOut = useCallback(() => {
+    localStorage.removeItem('session');
+    setSession(null);
+    setDashboard(null);
+    setProducts(null);
+    setSales(null);
+    setActivity(null);
+  }, []);
 
-  // Every request goes through here, so errors are handled in one place.
   const request = useCallback(async (path, options) => {
     try {
+      const response = await api(path, { ...options, token: session.token });
       setError('');
-      return await api(path, { ...options, token: session.token });
+      return response;
     } catch (err) {
-      if (err.status === 401) signOut(); else setError(err.message);
+      if (err.status === 401) signOut();
+      else setError(err.message);
       throw err;
     }
-  }, [session]);
+  }, [session, signOut]);
 
-  const load = useCallback(async () => {
-    const [items, history] = await Promise.all([request('/products'), request('/products/movements')]);
+  const refresh = useCallback(async () => {
+    const [summary, items, recentSales, history] = await Promise.all([
+      request('/dashboard'),
+      request('/products'),
+      request('/sales'),
+      request('/products/movements'),
+    ]);
+    setDashboard(summary);
     setProducts(items);
-    setMovements(history);
+    setSales(recentSales);
+    setActivity(history);
   }, [request]);
 
   useEffect(() => {
-    if (!session) return;
+    if (!session) return undefined;
+    const load = () => refresh().catch(() => {});
     const socket = io({ auth: { token: session.token } });
-    const refresh = () => load().catch(() => {});
-    socket.on('connect', refresh);
-    socket.on('inventory:changed', refresh);
-    refresh();
-    return () => socket.disconnect();
-  }, [session, load]);
+    socket.on('connect', load);
+    socket.on('inventory:changed', load);
+    load();
+    return () => {
+      socket.disconnect();
+    };
+  }, [session, refresh]);
 
   if (!session) return <Auth onSignIn={signIn} />;
 
-  const shown = products?.filter((p) => `${p.name} ${p.sku}`.toLowerCase().includes(search.toLowerCase()));
-  const low = products?.filter((p) => p.quantity <= p.lowStock).length || 0;
-
   return (
-    <main>
-      <header>
-        <h1>Stockroom</h1>
-        <span>{session.user.email} ({session.user.role}) <button onClick={signOut}>Log out</button></span>
-      </header>
-      {error && <p className="error" role="alert">{error}</p>}
-      <p>{low ? `${low} item(s) need restocking` : 'No items are low on stock'}</p>
-      <ProductForm request={request} />
-      <input aria-label="Search" placeholder="Search name or SKU" value={search} onChange={(e) => setSearch(e.target.value)} />
-      {shown ? <ProductTable products={shown} request={request} isAdmin={session.user.role === 'admin'} /> : <p>Loading…</p>}
-      <h2>Recent activity</h2>
-      <ul>
-        {movements.map((m) => (
-          <li key={m._id}>{m.productName}: {m.change > 0 && '+'}{m.change} by {m.user}, {new Date(m.createdAt).toLocaleString()}</li>
-        ))}
-      </ul>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout session={session} onSignOut={signOut} error={error} />}>
+          <Route index element={<DashboardPage dashboard={dashboard} activity={activity} />} />
+          <Route path="sales" element={<SalesPage sales={sales} products={products} request={request} />} />
+          <Route path="products" element={<ProductsPage products={products} request={request} isAdmin={session.user.role === 'admin'} />} />
+          <Route path="activity" element={<ActivityPage activity={activity} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
