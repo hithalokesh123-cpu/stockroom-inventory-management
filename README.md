@@ -240,11 +240,9 @@ Add screenshots using Markdown:
 ![Sales Management](screenshots/Sales_management.png)
 
 
-**Live Demonstration:** [Add your demonstration video link here]
+**Live Demonstration:** - [watch demo](https://drive.google.com/file/d/1bwjFa7_Yhc_xtYauLjvhJ1HlaHEJ1IoI/view?usp=drive_link)
 
-<p align="center" width="100%">
-<video src="https://github.com/hithalokesh123-cpu/stockroom-inventory-management/blob/main/screenshots/stockroom-live-demonstration_LdT7q0tN.mp4" width="80%" controls></video>
-</p>
+
 
 ## 11. AI Development Experience – Code0
 
