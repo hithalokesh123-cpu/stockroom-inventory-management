@@ -242,6 +242,10 @@ Add screenshots using Markdown:
 
 **Live Demonstration:** [Add your demonstration video link here]
 
+<p align="center" width="100%">
+<video src="https://github.com/hithalokesh123-cpu/stockroom-inventory-management/blob/main/screenshots/stockroom-live-demonstration_LdT7q0tN.mp4" width="80%" controls></video>
+</p>
+
 ## 11. AI Development Experience – Code0
 
 Code0, the AI development extension for Visual Studio Code, was used as a development assistant during the project.
