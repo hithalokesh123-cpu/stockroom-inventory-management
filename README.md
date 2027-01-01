@@ -233,11 +233,11 @@ Suggested screenshots:
 Add screenshots using Markdown:
 
 ```markdown
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/overview.png)
 
-![Product Management](screenshots/products.png)
+![Product Management](screenshots/product and stock.png)
 
-![Stock Management](screenshots/stock-management.png)
+![Sales Management](screenshots/Sales management.png)
 ```
 
 **Live Demonstration:** [Add your demonstration video link here]
