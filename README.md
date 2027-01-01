@@ -235,9 +235,9 @@ Add screenshots using Markdown:
 ```markdown
 ![Dashboard](screenshots/overview.png)
 
-![Product Management](screenshots/product and stock.png)
+![Product Management](screenshots/product.png)
 
-![Sales Management](screenshots/Sales management.png)
+![Sales Management](screenshots/Sales_management.png)
 ```
 
 **Live Demonstration:** [Add your demonstration video link here]
